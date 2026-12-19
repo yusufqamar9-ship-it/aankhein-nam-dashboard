@@ -37,14 +37,14 @@ async function load(){
  try{
   const r=await fetch("/api/dashboard");if(!r.ok)throw new Error("API unavailable");
   const d=await r.json();
-  document.getElementById("platforms").innerHTML=Object.entries(names).map(([k,n])=>'<div class="card"><div class="platform"><h2>'+n+'</h2><span class="status"><i class="dot"></i>'+(d.connected[k]?"Credentials detected":"Not connected")+'</span></div><div class="empty">Audience: —<br>Views: —<br>Likes: —</div></div>').join("");
+  document.getElementById("platforms").innerHTML=Object.entries(names).map(([k,n])=>{const y=k==="youtube"&&d.youtube;return '<div class="card"><div class="platform"><h2>'+n+'</h2><span class="status"><i class="dot"></i>'+(d.connected[k]?"Connected":"Not connected")+'</span></div><div class="empty">Audience: '+(y?.subscribers??"—")+'<br>Views: '+(y?.views??"—")+'<br>Likes: —</div></div>'}).join("");
   document.getElementById("views").textContent=d.metrics.views??"—";
   document.getElementById("likes").textContent=d.metrics.likes??"—";
   document.getElementById("comments").textContent=d.metrics.viewerComments??"—";
   document.getElementById("best").textContent=d.metrics.bestVideo?.title||"No verified video data yet.";
   document.getElementById("videos").textContent=d.metrics.videos?.length?d.metrics.videos.map(v=>v.title).join(" · "):"No verified video data yet.";
   document.getElementById("links").innerHTML=Object.entries(d.channel.links).map(([k,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+names[k]+'</a>').join("");
-  document.getElementById("updated").textContent="Last checked: "+new Date(d.updatedAt).toLocaleString()+" · Data is not live until official APIs are connected.";
+  document.getElementById("updated").textContent="Last checked: "+new Date(d.updatedAt).toLocaleString()+" · YouTube channel totals verified via API; likes and video analytics are not yet available.";
  }catch(e){document.getElementById("updated").textContent="Could not load dashboard. Please refresh."}
  finally{btn.disabled=false}
 }
