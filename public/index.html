@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>Aankhein Nam — Performance</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#0b1020;color:#eef2ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#182344,#0b1020 55%);min-height:100vh}
+main{max-width:1050px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(23px,5vw,34px);margin:5px 0}.muted{color:#9aa8c7;font-size:13px}
+button{background:#26365f;color:white;border:1px solid #3c5183;border-radius:10px;padding:10px 14px;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:20px 0}
+.card{background:#141d35;border:1px solid #263453;border-radius:16px;padding:17px;min-width:0}
+.card h2{font-size:15px;margin:0 0 12px}.value{font-size:25px;font-weight:750;margin:5px 0}.status{font-size:12px;color:#f3c879}
+.platform{display:flex;justify-content:space-between;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#e0a64b;display:inline-block;margin-right:6px}
+section{margin-top:20px}.empty{color:#aeb9d2;font-size:14px;line-height:1.6}.links a{color:#a9c5ff;text-decoration:none;margin-right:12px}
+footer{margin-top:26px;color:#8290ae;font-size:12px}
+</style></head>
+<body><main>
+<div class="top"><div><div class="muted">CHANNEL PERFORMANCE</div><h1>Aankhein Nam Kahaniyan</h1><div class="muted">Daily monitoring · Dubai time (UTC+4)</div></div><button id="refresh">↻ Refresh</button></div>
+<div class="grid" id="platforms"></div>
+<div class="grid">
+<div class="card"><div class="muted">TOTAL VIEWS</div><div class="value" id="views">—</div><div class="muted">Awaiting official API data</div></div>
+<div class="card"><div class="muted">TOTAL LIKES</div><div class="value" id="likes">—</div><div class="muted">Awaiting official API data</div></div>
+<div class="card"><div class="muted">VIEWER COMMENTS</div><div class="value" id="comments">—</div><div class="muted">Creator comments excluded where API permits</div></div>
+</div>
+<section class="card"><h2>Today's upload schedule</h2><div class="empty">Shorts / Reels planned for 07:00 · 13:00 · 19:00 Dubai time. Upload status will appear after platform APIs are connected. Sunday long video: 19:00.</div></section>
+<section class="card"><h2>Best video</h2><div class="empty" id="best">No verified video data yet.</div></section>
+<section class="card"><h2>Recent videos</h2><div class="empty" id="videos">No verified video data yet.</div></section>
+<section class="card"><h2>Channel links</h2><div class="links" id="links"></div></section>
+<footer id="updated">Connecting to dashboard…</footer>
+</main>
+<script>
+const names={youtube:"YouTube",tiktok:"TikTok",facebook:"Facebook",instagram:"Instagram"};
+async function load(){
+ const btn=document.getElementById("refresh");btn.disabled=true;
+ try{
+  const r=await fetch("/api/dashboard");if(!r.ok)throw new Error("API unavailable");
+  const d=await r.json();
+  document.getElementById("platforms").innerHTML=Object.entries(names).map(([k,n])=>'<div class="card"><div class="platform"><h2>'+n+'</h2><span class="status"><i class="dot"></i>'+(d.connected[k]?"Credentials detected":"Not connected")+'</span></div><div class="empty">Audience: —<br>Views: —<br>Likes: —</div></div>').join("");
+  document.getElementById("views").textContent=d.metrics.views??"—";
+  document.getElementById("likes").textContent=d.metrics.likes??"—";
+  document.getElementById("comments").textContent=d.metrics.viewerComments??"—";
+  document.getElementById("best").textContent=d.metrics.bestVideo?.title||"No verified video data yet.";
+  document.getElementById("videos").textContent=d.metrics.videos?.length?d.metrics.videos.map(v=>v.title).join(" · "):"No verified video data yet.";
+  document.getElementById("links").innerHTML=Object.entries(d.channel.links).map(([k,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+names[k]+'</a>').join("");
+  document.getElementById("updated").textContent="Last checked: "+new Date(d.updatedAt).toLocaleString()+" · Data is not live until official APIs are connected.";
+ }catch(e){document.getElementById("updated").textContent="Could not load dashboard. Please refresh."}
+ finally{btn.disabled=false}
+}
+document.getElementById("refresh").addEventListener("click",load);load();setInterval(load,300000);
+</script></body></html>
